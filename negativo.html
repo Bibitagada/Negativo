@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Négativo — Jeu de la négation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #2d3f5e;
+    --card-bg: #ffffff;
+    --card-back: #1e40af;
+    --accent: #f59e0b;
+    --accent2: #10b981;
+    --accent3: #ef4444;
+    --accent4: #8b5cf6;
+    --text: #f8fafc;
+    --text-dark: #1e293b;
+    --muted: #94a3b8;
+    --radius: 20px;
+    --shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(30,64,175,0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(139,92,246,0.2) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ========== NAVBAR ========== */
+  #navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(15,23,42,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 0 16px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-brand {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-right: auto;
+    letter-spacing: -0.5px;
+  }
+
+  .nav-brand span { color: var(--text); }
+
+  .nav-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .nav-btn:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.25); }
+  .nav-btn.danger:hover { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+  .nav-btn.active { background: rgba(245,158,11,0.2); border-color: rgba(245,158,11,0.5); color: var(--accent); }
+
+  /* ========== SCREENS ========== */
+  .screen {
+    display: none;
+    position: relative;
+    z-index: 1;
+    padding-top: 76px;
+    min-height: 100vh;
+  }
+
+  .screen.active { display: block; }
+
+  /* ========== SCREEN ACCUEIL ========== */
+  #screen-accueil {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px 40px;
+  }
+
+  #screen-accueil.active { display: flex; }
+
+  .hero-title {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 800;
+    color: var(--accent);
+    text-align: center;
+    line-height: 1;
+    margin-bottom: 8px;
+    text-shadow: 0 0 40px rgba(245,158,11,0.4);
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .params-card {
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 32px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: var(--shadow);
+  }
+
+  .param-group {
+    margin-bottom: 24px;
+  }
+
+  .param-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-option {
+    flex: 1;
+    min-width: 80px;
+    padding: 12px 10px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .btn-option:hover { border-color: rgba(255,255,255,0.25); color: var(--text); }
+
+  .btn-option.selected-facile { border-color: var(--accent2); background: rgba(16,185,129,0.15); color: var(--accent2); }
+  .btn-option.selected-moyen { border-color: var(--accent); background: rgba(245,158,11,0.15); color: var(--accent); }
+  .btn-option.selected-difficile { border-color: var(--accent3); background: rgba(239,68,68,0.15); color: var(--accent3); }
+  .btn-option.selected { border-color: var(--accent4); background: rgba(139,92,246,0.15); color: var(--accent4); }
+
+  .btn-start {
+    width: 100%;
+    padding: 18px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), #d97706);
+    color: #1e293b;
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 8px 30px rgba(245,158,11,0.4);
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+  }
+
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(245,158,11,0.5); }
+  .btn-start:active { transform: translateY(0); }
+
+  /* ========== SCREEN PARTIE ========== */
+  #screen-partie {
+    padding: 76px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  #screen-partie.active { display: flex; }
+
+  /* Score bar */
+  .score-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 800px;
+  }
+
+  .score-chip {
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 10px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 90px;
+  }
+
+  .score-chip-label {
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+
+  .score-chip-value {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .score-chip.score-main .score-chip-value { color: var(--accent); }
+  .score-chip.score-streak .score-chip-value { color: var(--accent4); }
+  .score-chip.score-passes .score-chip-value { color: var(--muted); }
+  .score-chip.score-cartes .score-chip-value { color: var(--accent2); }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 800px;
+    height: 8px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  /* Flip card */
+  .flip-card-scene {
+    perspective: 1200px;
+    width: 100%;
+    max-width: 750px;
+    cursor: pointer;
+  }
+
+  .flip-card-inner {
+    width: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+
+  .flip-card-inner.flipped { transform: rotateY(180deg); }
+
+  .flip-card-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .flip-card-front {
+    background: var(--card-bg);
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 36px;
+    position: relative;
+  }
+
+  .flip-card-back {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    min-height: 200px;
+    transform: rotateY(180deg);
+    background: var(--card-back);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px;
+    gap: 12px;
+  }
+
+  .card-tag {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(0,0,0,0.07);
+    color: #94a3b8;
+  }
+
+  .card-phrase-positive {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: clamp(1.4rem, 4vw, 2.4rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .card-hint {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-label-verso {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .card-correction {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: clamp(1.3rem, 3.5vw, 2.1rem);
+    font-weight: 700;
+    color: #ffffff;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .card-explanation {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.75);
+    text-align: center;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    padding: 10px 16px;
+    max-width: 480px;
+    line-height: 1.5;
+  }
+
+  /* Action buttons */
+  .action-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 750px;
+  }
+
+  .btn-action {
+    flex: 1;
+    min-width: 130px;
+    padding: 16px 12px;
+    border-radius: 14px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    line-height: 1.2;
+  }
+
+  .btn-action:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .btn-action:not(:disabled):hover { transform: translateY(-2px); }
+  .btn-action:not(:disabled):active { transform: translateY(0); }
+
+  .btn-flip { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; box-shadow: 0 6px 20px rgba(59,130,246,0.35); }
+  .btn-juste { background: linear-gradient(135deg, var(--accent2), #059669); color: white; box-shadow: 0 6px 20px rgba(16,185,129,0.35); }
+  .btn-faux { background: linear-gradient(135deg, var(--accent3), #b91c1c); color: white; box-shadow: 0 6px 20px rgba(239,68,68,0.35); }
+  .btn-passer { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: var(--muted); }
+  .btn-suivante { background: linear-gradient(135deg, var(--accent), #d97706); color: #1e293b; box-shadow: 0 6px 20px rgba(245,158,11,0.35); }
+
+  .btn-action .btn-sub { font-size: 0.72rem; font-weight: 600; opacity: 0.8; }
+
+  /* Streak notification */
+  #streak-notif {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: linear-gradient(135deg, var(--accent4), #6d28d9);
+    color: white;
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    padding: 14px 28px;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(139,92,246,0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    z-index: 200;
+    text-align: center;
+  }
+
+  #streak-notif.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ========== SCREEN FIN ========== */
+  #screen-fin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px 40px;
+    text-align: center;
+  }
+
+  #screen-fin.active { display: flex; }
+
+  .fin-emoji { font-size: 5rem; margin-bottom: 16px; animation: bounce 0.8s ease infinite alternate; }
+
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+
+  .fin-title {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .fin-stats {
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 28px 36px;
+    margin: 24px 0;
+    min-width: 280px;
+  }
+
+  .fin-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 1.05rem;
+  }
+
+  .fin-stat-row:last-child { border-bottom: none; }
+  .fin-stat-val { font-family: 'Baloo 2', sans-serif; font-weight: 800; color: var(--accent); font-size: 1.3rem; }
+
+  /* ========== SCREEN ENSEIGNANT ========== */
+  #screen-enseignant {
+    padding: 76px 16px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  #screen-enseignant.active { display: block; }
+
+  .enseignant-title {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+    color: var(--accent);
+  }
+
+  .ens-section {
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .ens-section h3 {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .ens-textarea {
+    width: 100%;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    padding: 12px;
+    min-height: 140px;
+    resize: vertical;
+  }
+
+  .ens-btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .ens-btn.primary { background: var(--accent); color: #1e293b; }
+  .ens-btn.secondary { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: var(--text); }
+  .ens-btn.danger-btn { background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+  .ens-btn:hover { opacity: 0.85; }
+
+  .cards-list { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; }
+
+  .card-item {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .card-item-info { flex: 1; }
+  .card-item-pos { font-weight: 700; color: var(--text); font-size: 0.95rem; }
+  .card-item-cor { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+  .card-item-lvl { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; margin-top: 4px; display: inline-block; }
+  .lvl-facile { background: rgba(16,185,129,0.2); color: var(--accent2); }
+  .lvl-moyen { background: rgba(245,158,11,0.2); color: var(--accent); }
+  .lvl-difficile { background: rgba(239,68,68,0.2); color: var(--accent3); }
+
+  .btn-del { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.2); color: #fca5a5; border-radius: 8px; padding: 6px 12px; font-size: 0.8rem; cursor: pointer; white-space: nowrap; font-weight: 700; }
+  .btn-del:hover { background: rgba(239,68,68,0.3); }
+
+  /* Confirmation modal */
+  #modal-confirm {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0,0,0,0.7);
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  #modal-confirm.show { display: flex; }
+
+  .modal-box {
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius);
+    padding: 32px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .modal-box h2 { font-family: 'Baloo 2', sans-serif; font-size: 1.5rem; margin-bottom: 10px; }
+  .modal-box p { color: var(--muted); margin-bottom: 24px; }
+  .modal-actions { display: flex; gap: 12px; justify-content: center; }
+  .modal-btn { padding: 12px 24px; border-radius: 10px; border: none; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .modal-confirm-yes { background: var(--accent3); color: white; }
+  .modal-cancel { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: var(--text); }
+
+  /* Add card form */
+  .add-card-form { display: flex; flex-direction: column; gap: 10px; }
+  .form-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ens-input {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    padding: 10px 14px;
+    flex: 1;
+    min-width: 200px;
+  }
+  .ens-select {
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    padding: 10px 14px;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg3);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 12px 22px;
+    border-radius: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    z-index: 400;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    .btn-action { min-width: 100px; padding: 13px 8px; font-size: 0.9rem; }
+    .flip-card-front { padding: 28px 18px; }
+    .flip-card-back { padding: 24px 18px; }
+    .params-card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-brand">Néga<span>tivo</span></div>
+  <button class="nav-btn" id="btn-nav-accueil">🏠 Accueil</button>
+  <button class="nav-btn danger" id="btn-nav-stop">⛔ Arrêter</button>
+  <button class="nav-btn" id="btn-nav-enseignant">🔧 Enseignant</button>
+</nav>
+
+<!-- MODAL CONFIRM -->
+<div id="modal-confirm">
+  <div class="modal-box">
+    <h2>⛔ Arrêter la partie ?</h2>
+    <p>Les scores et la progression seront réinitialisés. Cette action est irréversible.</p>
+    <div class="modal-actions">
+      <button class="modal-btn modal-cancel" id="modal-cancel">Annuler</button>
+      <button class="modal-btn modal-confirm-yes" id="modal-yes">Oui, arrêter</button>
+    </div>
+  </div>
+</div>
+
+<!-- STREAK NOTIF -->
+<div id="streak-notif"></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- SCREEN ACCUEIL -->
+<div class="screen active" id="screen-accueil">
+  <div class="hero-title">Négativo</div>
+  <div class="hero-subtitle">Jeu collectif de la négation — CM1/CM2</div>
+  <div class="params-card">
+    <div class="param-group">
+      <span class="param-label">📚 Niveau</span>
+      <div class="btn-group" id="btn-niveaux">
+        <button class="btn-option" data-val="facile">😊 Facile</button>
+        <button class="btn-option" data-val="moyen">🎯 Moyen</button>
+        <button class="btn-option" data-val="difficile">🔥 Difficile</button>
+      </div>
+    </div>
+    <div class="param-group">
+      <span class="param-label">🏆 Score cible</span>
+      <div class="btn-group" id="btn-scores">
+        <button class="btn-option" data-val="5">5 points</button>
+        <button class="btn-option" data-val="10">10 points</button>
+        <button class="btn-option" data-val="15">15 points</button>
+      </div>
+    </div>
+    <div class="param-group">
+      <span class="param-label">👥 Mode</span>
+      <div class="btn-group" id="btn-modes">
+        <button class="btn-option" data-val="collectif">🎓 Collectif TBI</button>
+        <button class="btn-option" data-val="equipes">⚔️ 2 Équipes</button>
+      </div>
+    </div>
+    <button class="btn-start" id="btn-demarrer">▶ Démarrer la partie</button>
+  </div>
+</div>
+
+<!-- SCREEN PARTIE -->
+<div class="screen" id="screen-partie">
+  <!-- Score bar -->
+  <div class="score-bar" id="score-bar">
+    <div class="score-chip score-main">
+      <div class="score-chip-label">Score</div>
+      <div class="score-chip-value" id="val-score">0</div>
+    </div>
+    <div class="score-chip" id="chip-cible">
+      <div class="score-chip-label">Objectif</div>
+      <div class="score-chip-value" id="val-cible" style="color:var(--muted)">5</div>
+    </div>
+    <div class="score-chip score-streak">
+      <div class="score-chip-label">🔥 Série</div>
+      <div class="score-chip-value" id="val-streak">0</div>
+    </div>
+    <div class="score-chip score-passes">
+      <div class="score-chip-label">Passes</div>
+      <div class="score-chip-value" id="val-passes">0</div>
+    </div>
+    <div class="score-chip score-cartes">
+      <div class="score-chip-label">Carte</div>
+      <div class="score-chip-value" id="val-carte">1</div>
+    </div>
+  </div>
+
+  <!-- Score équipes (optionnel) -->
+  <div id="equipes-bar" style="display:none; gap:12px; flex-wrap:wrap; justify-content:center; width:100%; max-width:800px;">
+    <div class="score-chip">
+      <div class="score-chip-label">🔵 Équipe 1</div>
+      <div class="score-chip-value" id="val-eq1" style="color:#60a5fa">0</div>
+    </div>
+    <div class="score-chip">
+      <div class="score-chip-label">🔴 Équipe 2</div>
+      <div class="score-chip-value" id="val-eq2" style="color:#f87171">0</div>
+    </div>
+    <div class="score-chip" style="min-width:140px">
+      <div class="score-chip-label">Tour actuel</div>
+      <div class="score-chip-value" id="val-tour-eq" style="color:var(--accent)">Équipe 1</div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <!-- Flip Card -->
+  <div class="flip-card-scene" id="flip-scene">
+    <div class="flip-card-inner" id="flip-inner">
+      <div class="flip-card-face flip-card-front" id="card-front">
+        <div class="card-tag" id="card-level-tag">Facile</div>
+        <div class="card-phrase-positive" id="card-positive">Chargement…</div>
+        <div class="card-hint">👆 Cliquer pour retourner ou utiliser le bouton</div>
+      </div>
+      <div class="flip-card-face flip-card-back" id="card-back">
+        <div class="card-label-verso">✅ Correction</div>
+        <div class="card-correction" id="card-correction"></div>
+        <div class="card-explanation" id="card-explanation"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="action-row">
+    <button class="btn-action btn-flip" id="btn-flip">
+      🔄 Afficher la correction
+      <span class="btn-sub">Cliquer ou toucher la carte</span>
+    </button>
+  </div>
+
+  <div class="action-row">
+    <button class="btn-action btn-juste" id="btn-juste" disabled>
+      ✅ Juste
+      <span class="btn-sub" id="btn-juste-sub">+1 point</span>
+    </button>
+    <button class="btn-action btn-faux" id="btn-faux" disabled>
+      ❌ Faux
+      <span class="btn-sub">−2 points</span>
+    </button>
+    <button class="btn-action btn-passer" id="btn-passer">
+      ⏭ Passer
+      <span class="btn-sub">trop difficile</span>
+    </button>
+  </div>
+
+  <div class="action-row">
+    <button class="btn-action btn-suivante" id="btn-suivante" disabled style="max-width:300px">
+      ➡ Carte suivante
+      <span class="btn-sub">après avoir jugé</span>
+    </button>
+  </div>
+</div>
+
+<!-- SCREEN FIN -->
+<div class="screen" id="screen-fin">
+  <div class="fin-emoji" id="fin-emoji">🎉</div>
+  <div class="fin-title" id="fin-titre">Bravo !</div>
+  <div class="fin-stats" id="fin-stats"></div>
+  <button class="btn-start" style="max-width:300px" id="btn-rejouer">🔄 Rejouer</button>
+</div>
+
+<!-- SCREEN ENSEIGNANT -->
+<div class="screen" id="screen-enseignant">
+  <div class="enseignant-title">🔧 Mode Enseignant</div>
+
+  <div class="ens-section">
+    <h3>➕ Ajouter une carte</h3>
+    <div class="add-card-form">
+      <div class="form-row">
+        <input class="ens-input" id="new-positive" placeholder="Phrase positive (ex: Il mange une pomme.)">
+        <input class="ens-input" id="new-correction" placeholder="Correction (ex: Il ne mange pas de pomme.)">
+      </div>
+      <div class="form-row">
+        <input class="ens-input" id="new-explanation" placeholder="Explication (ex: ne…pas + article partitif → de)">
+        <select class="ens-select" id="new-level">
+          <option value="facile">Facile</option>
+          <option value="moyen">Moyen</option>
+          <option value="difficile">Difficile</option>
+        </select>
+        <select class="ens-select" id="new-focus">
+          <option value="ne_pas">ne…pas</option>
+          <option value="ne_jamais">ne…jamais</option>
+          <option value="ne_plus">ne…plus</option>
+          <option value="ne_rien">ne…rien</option>
+          <option value="ne_personne">ne…personne</option>
+          <option value="n_apostrophe">n'…pas</option>
+        </select>
+      </div>
+      <button class="ens-btn primary" id="btn-add-card">Ajouter la carte</button>
+    </div>
+  </div>
+
+  <div class="ens-section">
+    <h3>📋 Cartes actuelles (<span id="total-cards">0</span>)</h3>
+    <div class="cards-list" id="cards-list"></div>
+  </div>
+
+  <div class="ens-section">
+    <h3>📤 Import / Export JSON</h3>
+    <textarea class="ens-textarea" id="json-area" placeholder="Collez ici un JSON de cartes pour importer…"></textarea>
+    <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+      <button class="ens-btn primary" id="btn-export">Exporter</button>
+      <button class="ens-btn secondary" id="btn-import">Importer</button>
+      <button class="ens-btn danger-btn" id="btn-reset-banque">Réinitialiser banque par défaut</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==============================
+// BANQUE DE CARTES PAR DÉFAUT
+// ==============================
+const BANQUE_DEFAUT = [
+  // ===== FACILE (ne…pas) =====
+  { id:'f01', level:'facile', focus:'ne_pas', positive:"Il joue au foot dans la cour.", correction:"Il ne joue pas au foot dans la cour.", explanation:"ne…pas encadre le verbe conjugué." },
+  { id:'f02', level:'facile', focus:'ne_pas', positive:"Elle mange de la soupe.", correction:"Elle ne mange pas de soupe.", explanation:"L'article partitif 'de la' devient 'de' après la négation." },
+  { id:'f03', level:'facile', focus:'ne_pas', positive:"Les élèves font leurs devoirs.", correction:"Les élèves ne font pas leurs devoirs.", explanation:"ne…pas encadre le verbe conjugué." },
+  { id:'f04', level:'facile', focus:'ne_pas', positive:"Tu ranges ton cartable.", correction:"Tu ne ranges pas ton cartable.", explanation:"ne…pas encadre le verbe 'ranges'." },
+  { id:'f05', level:'facile', focus:'ne_pas', positive:"Nous aimons le sport.", correction:"Nous n'aimons pas le sport.", explanation:"Devant une voyelle, 'ne' devient 'n''." },
+  { id:'f06', level:'facile', focus:'ne_pas', positive:"Il a un chien à la maison.", correction:"Il n'a pas de chien à la maison.", explanation:"'un' devient 'de' après la négation." },
+  { id:'f07', level:'facile', focus:'ne_pas', positive:"Vous parlez fort en classe.", correction:"Vous ne parlez pas fort en classe.", explanation:"ne…pas encadre le verbe conjugué." },
+  { id:'f08', level:'facile', focus:'ne_pas', positive:"Je lis un livre chaque soir.", correction:"Je ne lis pas de livre chaque soir.", explanation:"'un' devient 'de' après ne…pas." },
+  { id:'f09', level:'facile', focus:'ne_pas', positive:"Ils courent dans le couloir.", correction:"Ils ne courent pas dans le couloir.", explanation:"ne…pas encadre le verbe." },
+  { id:'f10', level:'facile', focus:'ne_pas', positive:"Elle dessine une maison.", correction:"Elle ne dessine pas de maison.", explanation:"'une' devient 'de' après la négation." },
+  { id:'f11', level:'facile', focus:'ne_pas', positive:"Le chien dort sur le canapé.", correction:"Le chien ne dort pas sur le canapé.", explanation:"ne…pas encadre le verbe 'dort'." },
+  { id:'f12', level:'facile', focus:'ne_pas', positive:"Tu réponds à la question.", correction:"Tu ne réponds pas à la question.", explanation:"ne…pas encadre le verbe." },
+  { id:'f13', level:'facile', focus:'ne_pas', positive:"Nous regardons la télévision.", correction:"Nous ne regardons pas la télévision.", explanation:"ne…pas encadre le verbe." },
+  { id:'f14', level:'facile', focus:'ne_pas', positive:"Il prend des notes en cours.", correction:"Il ne prend pas de notes en cours.", explanation:"'des' devient 'de' après la négation." },
+  { id:'f15', level:'facile', focus:'ne_pas', positive:"La maîtresse écrit au tableau.", correction:"La maîtresse n'écrit pas au tableau.", explanation:"'ne' → 'n'' devant voyelle." },
+  { id:'f16', level:'facile', focus:'ne_pas', positive:"Je bois du lait le matin.", correction:"Je ne bois pas de lait le matin.", explanation:"'du' devient 'de' après ne…pas." },
+  { id:'f17', level:'facile', focus:'ne_pas', positive:"Vous chantez en chœur.", correction:"Vous ne chantez pas en chœur.", explanation:"ne…pas encadre le verbe." },
+  { id:'f18', level:'facile', focus:'ne_pas', positive:"Il apporte une gomme.", correction:"Il n'apporte pas de gomme.", explanation:"'ne' → 'n'' devant voyelle, 'une' → 'de'." },
+  { id:'f19', level:'facile', focus:'ne_pas', positive:"Les oiseaux volent haut.", correction:"Les oiseaux ne volent pas haut.", explanation:"ne…pas encadre le verbe." },
+  { id:'f20', level:'facile', focus:'ne_pas', positive:"Elle écoute la radio.", correction:"Elle n'écoute pas la radio.", explanation:"'ne' → 'n'' devant voyelle." },
+  { id:'f21', level:'facile', focus:'ne_pas', positive:"Tu utilises un crayon rouge.", correction:"Tu n'utilises pas de crayon rouge.", explanation:"'ne' → 'n'' devant 'u', 'un' → 'de'." },
+  { id:'f22', level:'facile', focus:'ne_pas', positive:"Nous jouons aux cartes.", correction:"Nous ne jouons pas aux cartes.", explanation:"ne…pas encadre le verbe." },
+  { id:'f23', level:'facile', focus:'ne_pas', positive:"Il fait ses exercices de maths.", correction:"Il ne fait pas ses exercices de maths.", explanation:"ne…pas encadre le verbe." },
+  { id:'f24', level:'facile', focus:'ne_pas', positive:"Elle part à l'école à 8h.", correction:"Elle ne part pas à l'école à 8h.", explanation:"ne…pas encadre le verbe." },
+  { id:'f25', level:'facile', focus:'ne_pas', positive:"Les enfants rient souvent.", correction:"Les enfants ne rient pas souvent.", explanation:"ne…pas encadre le verbe." },
+
+  // ===== MOYEN (ne…pas, ne…jamais, ne…plus) =====
+  { id:'m01', level:'moyen', focus:'ne_jamais', positive:"Elle mange toujours des légumes au dîner.", correction:"Elle ne mange jamais de légumes au dîner.", explanation:"'toujours' est remplacé par 'jamais' et 'des' devient 'de'." },
+  { id:'m02', level:'moyen', focus:'ne_jamais', positive:"Nous oublions toujours notre carnet de liaison.", correction:"Nous n'oublions jamais notre carnet de liaison.", explanation:"'toujours' → 'jamais', 'ne' → 'n'' devant voyelle." },
+  { id:'m03', level:'moyen', focus:'ne_plus', positive:"Il joue encore au football le mercredi.", correction:"Il ne joue plus au football le mercredi.", explanation:"'encore' est remplacé par 'plus' dans ne…plus." },
+  { id:'m04', level:'moyen', focus:'ne_plus', positive:"Elle mange encore de la glace.", correction:"Elle ne mange plus de glace.", explanation:"'encore' → 'plus', 'de la' → 'de'." },
+  { id:'m05', level:'moyen', focus:'ne_jamais', positive:"Tu rates toujours l'autobus.", correction:"Tu ne rates jamais l'autobus.", explanation:"'toujours' → 'jamais', ne…jamais." },
+  { id:'m06', level:'moyen', focus:'ne_plus', positive:"Les élèves apportent encore des bonbons.", correction:"Les élèves n'apportent plus de bonbons.", explanation:"'encore' → 'plus', 'des' → 'de'." },
+  { id:'m07', level:'moyen', focus:'ne_jamais', positive:"Il répond toujours correctement.", correction:"Il ne répond jamais correctement.", explanation:"ne…jamais encadre le verbe." },
+  { id:'m08', level:'moyen', focus:'ne_pas', positive:"La pluie tombe souvent en automne.", correction:"La pluie ne tombe pas souvent en automne.", explanation:"ne…pas encadre le verbe." },
+  { id:'m09', level:'moyen', focus:'ne_plus', positive:"Elle pratique encore la natation.", correction:"Elle ne pratique plus la natation.", explanation:"'encore' → 'plus', ne…plus encadre le verbe." },
+  { id:'m10', level:'moyen', focus:'ne_jamais', positive:"Nous arrivons toujours en retard le lundi.", correction:"Nous n'arrivons jamais en retard le lundi.", explanation:"'ne' → 'n'' devant voyelle, 'toujours' → 'jamais'." },
+  { id:'m11', level:'moyen', focus:'ne_plus', positive:"Ils jouent encore dans la cour après la récré.", correction:"Ils ne jouent plus dans la cour après la récré.", explanation:"ne…plus encadre le verbe." },
+  { id:'m12', level:'moyen', focus:'ne_jamais', positive:"Tu dessines toujours des fleurs.", correction:"Tu ne dessines jamais de fleurs.", explanation:"'toujours' → 'jamais', 'des' → 'de'." },
+  { id:'m13', level:'moyen', focus:'ne_plus', positive:"Elle range encore ses affaires toute seule.", correction:"Elle ne range plus ses affaires toute seule.", explanation:"ne…plus encadre le verbe." },
+  { id:'m14', level:'moyen', focus:'ne_jamais', positive:"Il oublie toujours ses lunettes.", correction:"Il n'oublie jamais ses lunettes.", explanation:"'ne' → 'n'' devant voyelle." },
+  { id:'m15', level:'moyen', focus:'ne_plus', positive:"Nous regardons encore ce dessin animé.", correction:"Nous ne regardons plus ce dessin animé.", explanation:"ne…plus encadre le verbe." },
+  { id:'m16', level:'moyen', focus:'ne_pas', positive:"Les fourmis construisent souvent leurs galeries ici.", correction:"Les fourmis ne construisent pas souvent leurs galeries ici.", explanation:"ne…pas encadre le verbe." },
+  { id:'m17', level:'moyen', focus:'ne_jamais', positive:"Tu répètes toujours les mêmes erreurs.", correction:"Tu ne répètes jamais les mêmes erreurs.", explanation:"'toujours' → 'jamais', ne…jamais." },
+  { id:'m18', level:'moyen', focus:'ne_plus', positive:"Il écrit encore avec un stylo vert.", correction:"Il n'écrit plus avec un stylo vert.", explanation:"'ne' → 'n'' devant voyelle, 'encore' → 'plus'." },
+  { id:'m19', level:'moyen', focus:'ne_jamais', positive:"Elle emprunte toujours les affaires des autres.", correction:"Elle n'emprunte jamais les affaires des autres.", explanation:"'ne' → 'n'' devant voyelle." },
+  { id:'m20', level:'moyen', focus:'ne_pas', positive:"Nous utilisons souvent le dictionnaire.", correction:"Nous n'utilisons pas souvent le dictionnaire.", explanation:"'ne' → 'n'' devant 'u'." },
+  { id:'m21', level:'moyen', focus:'ne_plus', positive:"Elle chante encore dans la chorale.", correction:"Elle ne chante plus dans la chorale.", explanation:"ne…plus encadre le verbe." },
+  { id:'m22', level:'moyen', focus:'ne_jamais', positive:"Il pleure toujours quand il est fatigué.", correction:"Il ne pleure jamais quand il est fatigué.", explanation:"ne…jamais encadre le verbe." },
+  { id:'m23', level:'moyen', focus:'ne_plus', positive:"Vous lisez encore des bandes dessinées.", correction:"Vous ne lisez plus de bandes dessinées.", explanation:"'des' → 'de' après ne…plus." },
+  { id:'m24', level:'moyen', focus:'ne_jamais', positive:"Les chats dorment toujours sur le tapis.", correction:"Les chats ne dorment jamais sur le tapis.", explanation:"ne…jamais encadre le verbe." },
+  { id:'m25', level:'moyen', focus:'ne_plus', positive:"Je mange encore des céréales le matin.", correction:"Je ne mange plus de céréales le matin.", explanation:"'encore' → 'plus', 'des' → 'de'." },
+
+  // ===== DIFFICILE (ne…rien, ne…personne, n'apostrophe) =====
+  { id:'d01', level:'difficile', focus:'ne_rien', positive:"Il voit quelque chose dans l'armoire.", correction:"Il ne voit rien dans l'armoire.", explanation:"'quelque chose' → 'rien' avec ne…rien." },
+  { id:'d02', level:'difficile', focus:'ne_personne', positive:"Elle rencontre quelqu'un à la récréation.", correction:"Elle ne rencontre personne à la récréation.", explanation:"'quelqu'un' → 'personne' avec ne…personne." },
+  { id:'d03', level:'difficile', focus:'ne_rien', positive:"Tu entends quelque chose dans la forêt.", correction:"Tu n'entends rien dans la forêt.", explanation:"'ne' → 'n'' devant voyelle, 'quelque chose' → 'rien'." },
+  { id:'d04', level:'difficile', focus:'ne_personne', positive:"Nous invitons quelqu'un pour l'anniversaire.", correction:"Nous n'invitons personne pour l'anniversaire.", explanation:"'ne' → 'n'' devant voyelle." },
+  { id:'d05', level:'difficile', focus:'n_apostrophe', positive:"Elle arrive à l'heure chaque matin.", correction:"Elle n'arrive pas à l'heure chaque matin.", explanation:"'ne' → 'n'' devant voyelle, car 'arrive' commence par 'a'." },
+  { id:'d06', level:'difficile', focus:'n_apostrophe', positive:"Il ouvre la fenêtre après le repas.", correction:"Il n'ouvre pas la fenêtre après le repas.", explanation:"'ouvre' commence par une voyelle : ne → n'." },
+  { id:'d07', level:'difficile', focus:'ne_rien', positive:"Le chien mange quelque chose dans le jardin.", correction:"Le chien ne mange rien dans le jardin.", explanation:"ne…rien encadre le verbe conjugué." },
+  { id:'d08', level:'difficile', focus:'ne_personne', positive:"Il aide quelqu'un dans la cour.", correction:"Il n'aide personne dans la cour.", explanation:"'ne' → 'n'' devant 'aide'." },
+  { id:'d09', level:'difficile', focus:'ne_rien', positive:"Vous apportez quelque chose pour la fête.", correction:"Vous n'apportez rien pour la fête.", explanation:"'ne' → 'n'' devant 'apportez'." },
+  { id:'d10', level:'difficile', focus:'ne_personne', positive:"Elle écoute quelqu'un chanter dehors.", correction:"Elle n'écoute personne chanter dehors.", explanation:"'ne' → 'n'' devant 'écoute'." },
+  { id:'d11', level:'difficile', focus:'n_apostrophe', positive:"Ils habitent un grand appartement.", correction:"Ils n'habitent pas de grand appartement.", explanation:"'h' muet → 'n'' ; 'un' → 'de'." },
+  { id:'d12', level:'difficile', focus:'ne_rien', positive:"Tu lis quelque chose d'intéressant ce soir.", correction:"Tu ne lis rien d'intéressant ce soir.", explanation:"ne…rien encadre le verbe." },
+  { id:'d13', level:'difficile', focus:'ne_personne', positive:"Il connaît quelqu'un dans ce quartier.", correction:"Il ne connaît personne dans ce quartier.", explanation:"ne…personne encadre le verbe." },
+  { id:'d14', level:'difficile', focus:'n_apostrophe', positive:"Nous utilisons un autre cahier aujourd'hui.", correction:"Nous n'utilisons pas d'autre cahier aujourd'hui.", explanation:"'ne' → 'n'' devant 'u', 'un' → 'de' → 'd''." },
+  { id:'d15', level:'difficile', focus:'ne_rien', positive:"Elle achète quelque chose au marché.", correction:"Elle n'achète rien au marché.", explanation:"'ne' → 'n'' devant 'achète'." },
+  { id:'d16', level:'difficile', focus:'ne_personne', positive:"Tu aperçois quelqu'un derrière la vitre.", correction:"Tu n'aperçois personne derrière la vitre.", explanation:"'ne' → 'n'' devant 'aperçois'." },
+  { id:'d17', level:'difficile', focus:'n_apostrophe', positive:"Il écrit une lettre à sa grand-mère.", correction:"Il n'écrit pas de lettre à sa grand-mère.", explanation:"'ne' → 'n'' devant 'écrit', 'une' → 'de'." },
+  { id:'d18', level:'difficile', focus:'ne_rien', positive:"Ils ont entendu quelque chose la nuit dernière.", correction:"Ils n'ont rien entendu la nuit dernière.", explanation:"Passé composé : 'rien' se place entre l'auxiliaire et le participe." },
+  { id:'d19', level:'difficile', focus:'ne_personne', positive:"Elle a vu quelqu'un entrer dans la salle.", correction:"Elle n'a vu personne entrer dans la salle.", explanation:"Passé composé : 'personne' se place après le participe passé." },
+  { id:'d20', level:'difficile', focus:'ne_rien', positive:"Vous avez remarqué quelque chose d'anormal.", correction:"Vous n'avez rien remarqué d'anormal.", explanation:"Passé composé : 'rien' entre auxiliaire et participe." },
+  { id:'d21', level:'difficile', focus:'n_apostrophe', positive:"Nous avons oublié un exercice important.", correction:"Nous n'avons pas oublié d'exercice important.", explanation:"'ne' → 'n'' devant 'avons', 'un' → 'de'." },
+  { id:'d22', level:'difficile', focus:'ne_personne', positive:"Ils ont invité quelqu'un au goûter.", correction:"Ils n'ont invité personne au goûter.", explanation:"Passé composé, 'personne' après le participe." },
+  { id:'d23', level:'difficile', focus:'ne_rien', positive:"Il a trouvé quelque chose sous sa chaise.", correction:"Il n'a rien trouvé sous sa chaise.", explanation:"Passé composé : 'rien' entre auxiliaire et participe." },
+  { id:'d24', level:'difficile', focus:'n_apostrophe', positive:"Elle est allée acheter une orange.", correction:"Elle n'est pas allée acheter d'orange.", explanation:"'ne' → 'n'' devant 'est', 'une' → 'de' → 'd''." },
+  { id:'d25', level:'difficile', focus:'ne_personne', positive:"Tu as parlé à quelqu'un de ce problème.", correction:"Tu n'as parlé à personne de ce problème.", explanation:"'ne' → 'n'' devant 'as', 'personne' suit 'parlé'." },
+];
+
+// ==============================
+// STATE
+// ==============================
+let banque = [];
+let params = { niveau:'facile', scoreCible:5, mode:'collectif' };
+let partie = {
+  score: 0,
+  scoreEq: [0, 0],
+  equipeActuelle: 0,
+  streak: 0,
+  bestStreak: 0,
+  passes: 0,
+  carteIndex: 0,
+  cartes: [],
+  flipped: false,
+  judged: false,
+  actif: false,
+};
+
+// ==============================
+// STOCKAGE
+// ==============================
+function sauvegarderBanque() { localStorage.setItem('negativo_banque', JSON.stringify(banque)); }
+function chargerBanque() {
+  const s = localStorage.getItem('negativo_banque');
+  if (s) { try { banque = JSON.parse(s); return; } catch(e){} }
+  banque = [...BANQUE_DEFAUT];
+}
+function sauvegarderParams() { localStorage.setItem('negativo_params', JSON.stringify(params)); }
+function chargerParams() {
+  const s = localStorage.getItem('negativo_params');
+  if (s) { try { params = {...params, ...JSON.parse(s)}; return; } catch(e){} }
+}
+
+// ==============================
+// NAVIGATION
+// ==============================
+let screenCourant = 'accueil';
+let enseignantVisible = false;
+
+function afficherEcran(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  screenCourant = id;
+}
+
+function toggleEnseignant() {
+  enseignantVisible = !enseignantVisible;
+  if (enseignantVisible) {
+    afficherEcran('enseignant');
+    document.getElementById('btn-nav-enseignant').classList.add('active');
+    rafraichirListeCartes();
+  } else {
+    afficherEcran(partie.actif ? 'partie' : 'accueil');
+    document.getElementById('btn-nav-enseignant').classList.remove('active');
+  }
+}
+
+document.getElementById('btn-nav-accueil').addEventListener('click', () => {
+  enseignantVisible = false;
+  document.getElementById('btn-nav-enseignant').classList.remove('active');
+  afficherEcran('accueil');
+});
+
+document.getElementById('btn-nav-stop').addEventListener('click', () => {
+  if (!partie.actif) return;
+  document.getElementById('modal-confirm').classList.add('show');
+});
+
+document.getElementById('modal-cancel').addEventListener('click', () => {
+  document.getElementById('modal-confirm').classList.remove('show');
+});
+
+document.getElementById('modal-yes').addEventListener('click', () => {
+  document.getElementById('modal-confirm').classList.remove('show');
+  resetPartie();
+  enseignantVisible = false;
+  document.getElementById('btn-nav-enseignant').classList.remove('active');
+  afficherEcran('accueil');
+});
+
+document.getElementById('btn-nav-enseignant').addEventListener('click', toggleEnseignant);
+
+function resetPartie() {
+  partie = { score:0, scoreEq:[0,0], equipeActuelle:0, streak:0, bestStreak:0, passes:0, carteIndex:0, cartes:[], flipped:false, judged:false, actif:false };
+}
+
+// ==============================
+// ACCUEIL — PARAMÈTRES
+// ==============================
+function initAccueil() {
+  const btnNiveaux = document.querySelectorAll('#btn-niveaux .btn-option');
+  const btnScores = document.querySelectorAll('#btn-scores .btn-option');
+  const btnModes = document.querySelectorAll('#btn-modes .btn-option');
+
+  function setSelected(btns, val, prefix='') {
+    btns.forEach(b => {
+      b.classList.remove('selected','selected-facile','selected-moyen','selected-difficile');
+      if (b.dataset.val === val) {
+        if (prefix) b.classList.add('selected-' + val);
+        else b.classList.add('selected');
+      }
+    });
+  }
+
+  btnNiveaux.forEach(b => b.addEventListener('click', () => {
+    params.niveau = b.dataset.val;
+    setSelected(btnNiveaux, params.niveau, 'niveau');
+    sauvegarderParams();
+  }));
+  btnScores.forEach(b => b.addEventListener('click', () => {
+    params.scoreCible = parseInt(b.dataset.val);
+    setSelected(btnScores, b.dataset.val);
+    sauvegarderParams();
+  }));
+  btnModes.forEach(b => b.addEventListener('click', () => {
+    params.mode = b.dataset.val;
+    setSelected(btnModes, params.mode);
+    sauvegarderParams();
+  }));
+
+  // Restore selections
+  setSelected(btnNiveaux, params.niveau, 'niveau');
+  setSelected(btnScores, String(params.scoreCible));
+  setSelected(btnModes, params.mode);
+
+  document.getElementById('btn-demarrer').addEventListener('click', demarrerPartie);
+}
+
+// ==============================
+// PARTIE
+// ==============================
+function demarrerPartie() {
+  const cartesNiveau = banque.filter(c => c.level === params.niveau);
+  if (cartesNiveau.length === 0) { afficherToast("Aucune carte pour ce niveau ! Ajoutez des cartes en mode Enseignant."); return; }
+
+  // Mélanger
+  const shuffled = [...cartesNiveau].sort(() => Math.random() - 0.5);
+  resetPartie();
+  partie.cartes = shuffled;
+  partie.actif = true;
+
+  document.getElementById('val-cible').textContent = params.scoreCible;
+  document.getElementById('equipes-bar').style.display = params.mode === 'equipes' ? 'flex' : 'none';
+
+  majScoreBar();
+  chargerCarte();
+  afficherEcran('partie');
+}
+
+function chargerCarte() {
+  if (partie.carteIndex >= partie.cartes.length) {
+    // Plus de cartes, reboucle
+    partie.cartes = [...partie.cartes].sort(() => Math.random() - 0.5);
+    partie.carteIndex = 0;
+  }
+  const carte = partie.cartes[partie.carteIndex];
+  const inner = document.getElementById('flip-inner');
+  inner.classList.remove('flipped');
+  partie.flipped = false;
+  partie.judged = false;
+
+  document.getElementById('card-positive').textContent = carte.positive;
+  document.getElementById('card-correction').textContent = carte.correction;
+  document.getElementById('card-explanation').textContent = carte.explanation || '';
+
+  const tagEl = document.getElementById('card-level-tag');
+  tagEl.textContent = carte.level.charAt(0).toUpperCase() + carte.level.slice(1);
+  tagEl.style.background = carte.level==='facile' ? 'rgba(16,185,129,0.15)' : carte.level==='moyen' ? 'rgba(245,158,11,0.15)' : 'rgba(239,68,68,0.15)';
+  tagEl.style.color = carte.level==='facile' ? '#10b981' : carte.level==='moyen' ? '#f59e0b' : '#ef4444';
+
+  // Reset boutons
+  document.getElementById('btn-juste').disabled = true;
+  document.getElementById('btn-faux').disabled = true;
+  document.getElementById('btn-suivante').disabled = true;
+  document.getElementById('btn-flip').disabled = false;
+  document.getElementById('btn-passer').disabled = false;
+
+  // Mise à jour sous-label streak bonus
+  const nextStreak = partie.streak + 1;
+  const isBonusTour = nextStreak > 0 && nextStreak % 3 === 0;
+  document.getElementById('btn-juste-sub').textContent = isBonusTour ? '+2 (bonus !)' : '+1 point';
+
+  majScoreBar();
+}
+
+function flipCarte() {
+  if (partie.flipped) return;
+  partie.flipped = true;
+  document.getElementById('flip-inner').classList.add('flipped');
+  document.getElementById('btn-juste').disabled = false;
+  document.getElementById('btn-faux').disabled = false;
+  document.getElementById('btn-flip').disabled = true;
+}
+
+function majScoreBar() {
+  document.getElementById('val-score').textContent = partie.score;
+  document.getElementById('val-streak').textContent = partie.streak;
+  document.getElementById('val-passes').textContent = partie.passes;
+  document.getElementById('val-carte').textContent = (partie.carteIndex + 1) + '/' + partie.cartes.length;
+
+  const pct = Math.min(100, (partie.score / params.scoreCible) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  if (params.mode === 'equipes') {
+    document.getElementById('val-eq1').textContent = partie.scoreEq[0];
+    document.getElementById('val-eq2').textContent = partie.scoreEq[1];
+    document.getElementById('val-tour-eq').textContent = 'Équipe ' + (partie.equipeActuelle + 1);
+  }
+}
+
+function apresJugement() {
+  partie.judged = true;
+  document.getElementById('btn-juste').disabled = true;
+  document.getElementById('btn-faux').disabled = true;
+  document.getElementById('btn-passer').disabled = true;
+  document.getElementById('btn-suivante').disabled = false;
+  majScoreBar();
+  verifierVictoire();
+}
+
+function verifierVictoire() {
+  if (partie.score >= params.scoreCible) {
+    setTimeout(() => afficherFin(), 600);
+  }
+}
+
+function showStreakNotif(msg) {
+  const el = document.getElementById('streak-notif');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function afficherToast(msg, duration=2500) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), duration);
+}
+
+// JUSTE
+document.getElementById('btn-juste').addEventListener('click', () => {
+  if (!partie.flipped || partie.judged) return;
+  partie.streak++;
+  if (partie.streak > partie.bestStreak) partie.bestStreak = partie.streak;
+
+  let points = 1;
+  if (partie.streak % 3 === 0) {
+    points = 2;
+    showStreakNotif('🔥 Série ×' + partie.streak + ' ! Bonus +1 !');
+  }
+  partie.score += points;
+  if (params.mode === 'equipes') partie.scoreEq[partie.equipeActuelle] += points;
+  apresJugement();
+});
+
+// FAUX
+document.getElementById('btn-faux').addEventListener('click', () => {
+  if (!partie.flipped || partie.judged) return;
+  partie.streak = 0;
+  partie.score = Math.max(0, partie.score - 2);
+  if (params.mode === 'equipes') partie.scoreEq[partie.equipeActuelle] = Math.max(0, partie.scoreEq[partie.equipeActuelle] - 2);
+  apresJugement();
+});
+
+// PASSER
+document.getElementById('btn-passer').addEventListener('click', () => {
+  if (partie.judged) return;
+  partie.streak = 0;
+  partie.passes++;
+  if (params.mode === 'equipes') partie.equipeActuelle = (partie.equipeActuelle + 1) % 2;
+  apresJugement();
+  // Auto-flip pour montrer la correction
+  if (!partie.flipped) flipCarte();
+});
+
+// SUIVANTE
+document.getElementById('btn-suivante').addEventListener('click', () => {
+  if (!partie.judged) return;
+  if (params.mode === 'equipes' && !partie.judged) return;
+  // Changer d'équipe sauf si on vient de passer (déjà changé)
+  if (params.mode === 'equipes' && !document.getElementById('btn-passer').disabled) {
+    partie.equipeActuelle = (partie.equipeActuelle + 1) % 2;
+  }
+  partie.carteIndex++;
+  chargerCarte();
+});
+
+// FLIP via bouton
+document.getElementById('btn-flip').addEventListener('click', flipCarte);
+// FLIP via clic carte
+document.getElementById('flip-scene').addEventListener('click', (e) => {
+  if (e.target.closest('#btn-flip')) return;
+  if (!partie.flipped) flipCarte();
+});
+
+// ==============================
+// FIN
+// ==============================
+function afficherFin() {
+  const eqMode = params.mode === 'equipes';
+  let titre = '🎉 Objectif atteint !';
+  let emoji = '🎉';
+
+  document.getElementById('fin-emoji').textContent = emoji;
+  document.getElementById('fin-titre').textContent = titre;
+
+  let statsHTML = `
+    <div class="fin-stat-row"><span>Score final</span><span class="fin-stat-val">${partie.score} pts</span></div>
+    <div class="fin-stat-row"><span>Objectif</span><span class="fin-stat-val">${params.scoreCible} pts</span></div>
+    <div class="fin-stat-row"><span>Meilleure série</span><span class="fin-stat-val">🔥 ${partie.bestStreak}</span></div>
+    <div class="fin-stat-row"><span>Passes utilisées</span><span class="fin-stat-val">${partie.passes}</span></div>
+    <div class="fin-stat-row"><span>Cartes jouées</span><span class="fin-stat-val">${partie.carteIndex}</span></div>
+  `;
+  if (eqMode) {
+    statsHTML += `
+      <div class="fin-stat-row"><span>Score Équipe 1</span><span class="fin-stat-val" style="color:#60a5fa">${partie.scoreEq[0]}</span></div>
+      <div class="fin-stat-row"><span>Score Équipe 2</span><span class="fin-stat-val" style="color:#f87171">${partie.scoreEq[1]}</span></div>
+    `;
+  }
+  document.getElementById('fin-stats').innerHTML = statsHTML;
+  afficherEcran('fin');
+  partie.actif = false;
+}
+
+document.getElementById('btn-rejouer').addEventListener('click', () => {
+  afficherEcran('accueil');
+});
+
+// ==============================
+// MODE ENSEIGNANT
+// ==============================
+function rafraichirListeCartes() {
+  const list = document.getElementById('cards-list');
+  document.getElementById('total-cards').textContent = banque.length;
+  list.innerHTML = '';
+  banque.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'card-item';
+    div.innerHTML = `
+      <div class="card-item-info">
+        <div class="card-item-pos">${c.positive}</div>
+        <div class="card-item-cor">→ ${c.correction}</div>
+        <span class="card-item-lvl lvl-${c.level}">${c.level}</span>
+      </div>
+      <button class="btn-del" data-idx="${i}">🗑 Supprimer</button>
+    `;
+    list.appendChild(div);
+  });
+  list.querySelectorAll('.btn-del').forEach(b => {
+    b.addEventListener('click', () => {
+      const idx = parseInt(b.dataset.idx);
+      banque.splice(idx, 1);
+      sauvegarderBanque();
+      rafraichirListeCartes();
+      afficherToast('Carte supprimée.');
+    });
+  });
+}
+
+document.getElementById('btn-add-card').addEventListener('click', () => {
+  const pos = document.getElementById('new-positive').value.trim();
+  const cor = document.getElementById('new-correction').value.trim();
+  const exp = document.getElementById('new-explanation').value.trim();
+  const lvl = document.getElementById('new-level').value;
+  const foc = document.getElementById('new-focus').value;
+  if (!pos || !cor) { afficherToast('⚠ Remplissez la phrase positive et la correction.'); return; }
+  const id = 'custom_' + Date.now();
+  banque.push({ id, level:lvl, focus:foc, positive:pos, correction:cor, explanation:exp });
+  sauvegarderBanque();
+  rafraichirListeCartes();
+  document.getElementById('new-positive').value = '';
+  document.getElementById('new-correction').value = '';
+  document.getElementById('new-explanation').value = '';
+  afficherToast('✅ Carte ajoutée !');
+});
+
+document.getElementById('btn-export').addEventListener('click', () => {
+  document.getElementById('json-area').value = JSON.stringify(banque, null, 2);
+  afficherToast('📤 JSON copié dans la zone texte.');
+});
+
+document.getElementById('btn-import').addEventListener('click', () => {
+  try {
+    const data = JSON.parse(document.getElementById('json-area').value);
+    if (!Array.isArray(data)) { afficherToast('⚠ JSON invalide : tableau attendu.'); return; }
+    banque = data;
+    sauvegarderBanque();
+    rafraichirListeCartes();
+    afficherToast('✅ ' + data.length + ' cartes importées.');
+  } catch(e) { afficherToast('⚠ JSON invalide : ' + e.message); }
+});
+
+document.getElementById('btn-reset-banque').addEventListener('click', () => {
+  if (!confirm('Réinitialiser toute la banque avec les cartes par défaut ?')) return;
+  banque = [...BANQUE_DEFAUT];
+  sauvegarderBanque();
+  rafraichirListeCartes();
+  afficherToast('🔄 Banque réinitialisée (' + banque.length + ' cartes).');
+});
+
+// ==============================
+// INIT
+// ==============================
+chargerBanque();
+chargerParams();
+initAccueil();
+afficherEcran('accueil');
+</script>
+</body>
+</html>
